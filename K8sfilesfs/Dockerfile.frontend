@@ -1,0 +1,29 @@
+# Dockerfile.frontend
+
+# Step 1: Build React
+FROM node:18 AS build-stage
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y git
+
+# Clone repo
+RUN git clone https://github.com/Mohanpappu/tragofe.git /app
+
+# Move into the actual React app directory
+WORKDIR /app/travel-latest/myapp
+
+RUN npm install --legacy-peer-deps
+RUN npm run build
+
+# Step 2: Serve using Nginx + runtime env support
+FROM nginx:stable
+RUN rm -rf /usr/share/nginx/html/*
+
+COPY --from=build-stage /app/travel-latest/myapp/build /usr/share/nginx/html
+
+COPY docker-entrypoint.sh /docker-entrypoint.sh
+RUN chmod +x /docker-entrypoint.sh
+
+EXPOSE 80
+ENTRYPOINT ["/docker-entrypoint.sh"]
+CMD ["nginx", "-g", "daemon off;"]

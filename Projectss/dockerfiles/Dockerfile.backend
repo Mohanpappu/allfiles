@@ -1,0 +1,23 @@
+# Build stage
+FROM maven:3.9.6-eclipse-temurin-21 AS builder
+WORKDIR /app
+
+# Install git
+RUN apt-get update && apt-get install -y git
+
+# Clone repo
+RUN git clone https://github.com/suneethabulla/carrental-backend.git
+WORKDIR /app/carrental-backend
+
+# Build JAR
+RUN mvn clean package -DskipTests
+
+# Runtime stage
+FROM eclipse-temurin:21-jre-alpine
+WORKDIR /app
+
+# Copy JAR from build stage
+COPY --from=builder /app/carrental-backend/target/*.jar app.jar
+
+# Run JAR
+ENTRYPOINT ["java", "-jar", "app.jar"]

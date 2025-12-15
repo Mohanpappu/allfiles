@@ -1,0 +1,31 @@
+# ================================
+# Stage 1: Build with Maven & Java 21
+# ================================
+FROM maven:3.9.6-eclipse-temurin-21 AS build
+
+WORKDIR /app
+RUN apt-get update && apt-get install -y git
+
+# Clone backend repo
+RUN git clone https://github.com/Mohanpappu/tragobe.git .
+
+# Move into Spring Boot backend project
+WORKDIR /app/Travel
+
+# Build WAR/JAR
+RUN mvn clean package -DskipTests
+
+
+# ================================
+# Stage 2: Tomcat Runtime
+# ================================
+FROM tomcat:9.0-jdk21-temurin
+
+# Remove default ROOT app
+RUN rm -rf /usr/local/tomcat/webapps/*
+
+# Deploy your application as ROOT.war
+COPY --from=build /app/Travel/target/*.war /usr/local/tomcat/webapps/ROOT.war
+
+EXPOSE 8080
+CMD ["catalina.sh", "run"]

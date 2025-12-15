@@ -1,0 +1,20 @@
+FROM node:20-alpine AS builder
+WORKDIR /app
+
+# Install git
+RUN apk add --no-cache git
+
+# Clone repo
+RUN git clone https://github.com/suneethabulla/carrental-frontend.git .
+
+# Install dependencies
+RUN npm install -g vite
+RUN npm install
+
+# Set permissions
+RUN chown -R node:node /app
+RUN chmod -R 755 /app
+USER node
+
+# Build frontend
+RUN npm run build
